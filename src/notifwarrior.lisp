@@ -62,11 +62,8 @@
   "Format tasks as plain text with emojis"
   (if (null tasks)
       "🎉 No tasks for today! Good job, it time to relax."
-      (let ( (task-count (length tasks))
-            (task-lines
-             (loop for task in tasks
-                   collect
-                   (format-task task))))
+      (let ((task-count (length tasks))
+            (task-lines (mapcar (lambda (task) (format-task task)) tasks)))
         (format nil "📅 Tasks for ~a~%~a~%~%📊 Total: ~d task~a~%~%~{~a~%~}"
                 (format-date)
                 (make-string 50 :initial-element #\=)
