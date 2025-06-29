@@ -17,7 +17,7 @@
 (defun format-tags (tags)
   "Format task tags list as comma-separated string with emoji"
   (if (and tags (listp tags) (not (null tags)))
-      (format nil "🏷️~{~a~^, ~}" tags)
+      (format nil "🏷️ ~{~a~^, ~}" tags)
       ""))
 
 (defun format-project (project)
@@ -26,18 +26,17 @@
       (format nil "📁 ~a" project)
       ""))
 
-(defun format-date ()
+(defun format-current-date ()
   "Format current date for display"
-  (multiple-value-bind (sec min hour date month year day-of-week dst-p tz)
-      (get-decoded-time)
-    (declare (ignore sec min hour dst-p tz))
+  (multiple-value-bind (sec min hour day month year day-of-week dst-p tz)
+    (get-decoded-time)
     (let ((day-names #("Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday"))
-          (month-names #("" "January" "February" "March" "April" "May" "June"
+          (month-names #("January" "February" "March" "April" "May" "June"
                         "July" "August" "September" "October" "November" "December")))
       (format nil "~a, ~a ~d, ~d"
               (aref day-names day-of-week)
-              (aref month-names month)
-              date
+              (aref month-names (- month 1))
+              day
               year))))
 
 (defun format-task (task)
@@ -65,7 +64,7 @@
       (let ((task-count (length tasks))
             (task-lines (mapcar (lambda (task) (format-task task)) tasks)))
         (format nil "📅 Tasks for ~a~%~a~%~%📊 Total: ~d task~a~%~%~{~a~%~}"
-                (format-date)
+                (format-current-date)
                 (make-string 50 :initial-element #\=)
                 task-count
                 (if (= task-count 1) "" "s")
