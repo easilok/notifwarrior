@@ -6,9 +6,11 @@
   :license  "WTFPL"
   :version "0.0.1"
   :serial t
-  :depends-on (#:cl-json #:uiop)
+  ; replace drakma + babel with dexador?
+  :depends-on (#:cl-json #:uiop #:drakma #:babel)
   :pathname "src"
   :components ((:file "package")
                (:file "config-utils")
+               (:file "actions")
                (:file "taskwarrior")
                (:file "notifwarrior")))
