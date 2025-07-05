@@ -9,5 +9,6 @@
   :depends-on (#:cl-json #:uiop)
   :pathname "src"
   :components ((:file "package")
+               (:file "config-utils")
                (:file "taskwarrior")
                (:file "notifwarrior")))

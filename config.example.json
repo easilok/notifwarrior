@@ -1,0 +1,17 @@
+{
+    "email": {
+        "enabled": true,
+        "task_tags": true,
+        "sender": "your-email@gmail.com",
+        "recipient": "your-email@gmail.com"
+    },
+    "ntfy": { "
+        enabled": false,
+        "task_tags": false,
+        "topic": "your-ntfy-topic",
+        "server": "https://ntfy.sh"
+        "tags": [
+            "inbox_tray"
+        ]
+    }
+}
