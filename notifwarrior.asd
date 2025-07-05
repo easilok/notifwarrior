@@ -13,4 +13,5 @@
                (:file "config-utils")
                (:file "actions")
                (:file "taskwarrior")
+               (:file "notifications")
                (:file "notifwarrior")))
