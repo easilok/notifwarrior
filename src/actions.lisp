@@ -33,7 +33,6 @@
           body))
 
 (defun send-email (subject body config)
-  "Send email notification"
   "Send an Email notification.
     - `subject` will be used as the email subject
     - `body` is the email content
@@ -73,4 +72,38 @@
       (error (c)
         (format t "❌ Error sending NTFY notification: ~a~%" c)
         nil))))
+
+(defun run-shell-program (program &key (output nil))
+  "Executes a shell external program with the provided arguments.
+    Program can either be a string or a list of strings including arguments
+
+    Output can be configured to:
+    - `nil` (ignored)
+    - <pathname> (redirect to a file overriding it)
+    - :STRING (capture and return as string)"
+    (let* ((program (if (stringp program)
+                      (uiop:split-string program)
+                      program))
+           (cmd (car program))
+           (arguments (cdr program)))
+      (cond
+        ;; Output to stdout
+        ((null output)
+         (sb-ext:run-program cmd arguments
+                         :search t :output t :wait t))
+        ;; Output to file
+        ((pathnamep output)
+         (sb-ext:run-program cmd arguments
+                             :search t
+                             :output output
+                             :if-output-exists :supersede
+                             :wait t))
+        ;; Output to string
+        ((eq output :string)
+         (with-output-to-string (stream)
+           (sb-ext:run-program cmd arguments
+                               :search t :output stream :wait t)))
+        (t
+          (error "Unsupported :output option ~A" output)))))
+
 

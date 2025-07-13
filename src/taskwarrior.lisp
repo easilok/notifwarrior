@@ -7,7 +7,8 @@
   (let ((cmd (format nil "task ~a export" filter)))
     (handler-case
         (let ((output (string-trim '(#\Space #\Tab #\Newline)
-                                  (uiop:run-program cmd :output :string))))
+                                  (run-shell-program cmd :output :string))))
+                                  ; (uiop:run-program cmd :output :string))))
           (if (string= output "")
               '()
               (cl-json:decode-json-from-string output)))
