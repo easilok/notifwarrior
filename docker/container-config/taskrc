@@ -1,0 +1,13 @@
+# Files
+data.location=/tasks
+
+# Avoids writing to database on fetch
+gc=0
+
+# Avoid warning messages from reaching parsers
+verbose=0
+
+#########
+# Other #
+#########
+news.version=3.4.1

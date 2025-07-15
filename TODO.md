@@ -1,6 +1,6 @@
 # TODO
 
-- [ ] Create an executable for easier deployment
+- [ ] Enable cli option for setting config file
 - [ ] Implement email sending capabilities
 - [ ] Implement command line arguments capabilities for selecting notification channels (enable setting different
   cronjobs for each notification channel)

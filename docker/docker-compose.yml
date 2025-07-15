@@ -1,0 +1,13 @@
+services:
+  notifwarrior:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+      target: deploy
+    image: easilok/notifwarrior
+    container_name: notifwarrior
+    environment:
+      - TASKRC=/config/taskrc
+    volumes:
+      - ./container-config:/config
+      - "$HOME/.task:/tasks"
