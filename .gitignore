@@ -1,3 +1,4 @@
 .scripts/
 playground.lisp
 config.json
+release/
