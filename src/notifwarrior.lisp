@@ -11,9 +11,15 @@
 (defun get-task-filter (filter-name)
   (cdr (assoc filter-name *task-filters*)))
 
-(defun main ()
+(defun main (&optional args)
   "Application entrypoint. Parses today tasks and notify configured channels with pretty list."
-  (setf *config* (load-config-file "config.json"))
+  ;; Get command line arguments if not provided
+  (unless args (setf args (uiop:command-line-arguments)))
+
+  (setf *config* (load-config-file (get-cli-option
+                                     args
+                                     "--config"
+                                     :default (resolve-config-file))))
 
   (format t "🔍 Fetching today's tasks from TaskWarrior...~%")
   (let ((tasks (taskwarrior-get-tasks (get-task-filter :today))))
