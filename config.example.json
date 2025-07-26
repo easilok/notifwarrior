@@ -2,8 +2,13 @@
     "email": {
         "enabled": true,
         "task_tags": true,
-        "sender": "your-email@gmail.com",
-        "recipient": "your-email@gmail.com"
+        "sender": "your-email@server.com",
+        "recipient": "your-email@server.com",
+        "host": "smtp.server.com",
+        "protocol": "tls | starttls",
+        "port": 465,
+        "username": "smtp-username",
+        "password": "smtp-password"
     },
     "ntfy": { "
         enabled": false,

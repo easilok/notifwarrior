@@ -24,26 +24,23 @@
         nil
         (cl-json:decode-json stream)))))
 
-(defun create-email-message (subject body config)
-  "Create plain text email message from the provided properties"
-  (format nil "From: ~a~%To: ~a~%Subject: ~a~%Content-Type: text/plain; charset=utf-8~%~%~a~%"
-          (get-config-value '(:sender) config)
-          (get-config-value '(:recipient) config)
-          subject
-          body))
-
 (defun send-email (subject body config)
   "Send an Email notification.
     - `subject` will be used as the email subject
     - `body` is the email content
-    - `config` holds the recipient and from emails."
-  (let ((email-message (create-email-message subject body config)))
+    - `config` holds the SMTP server auth details, recipient and from emails."
+  (let* ((host (get-config-value '(:host) config))
+        (sender (get-config-value '(:sender) config))
+        (recipient (get-config-value '(:recipient) config))
+        (protocol (resolve-smtp-protocol (get-config-value '(:protocol) config)))
+        (port (get-config-value '(:port) config))
+        (auth `(,(get-config-value '(:username) config)
+                ,(get-config-value '(:password) config))))
     (handler-case
         (progn
-          (uiop:run-program "msmtp --read-envelope-from --read-recipients"
-                           :input (make-string-input-stream email-message)
-                           :output t
-                           :error-output t)
+          (cl-smtp:send-email host sender recipient subject body
+                      :ssl protocol :port port
+                      :authentication auth)
           (format t "📧 Email sent successfully~%")
           t)
       (error (c)
@@ -63,7 +60,6 @@
                    (:tags . ,(format nil "~{~a~^,~}" notification-tags)))))
     (handler-case
         (progn
-          (format t "@@@@ NTFY Debug @@@@~%~a~%@@@@ NTFY Debug End @@@@~%" body)
           (http-post-text ntfy-url
                           :content (format nil "~a" body)
                           :headers headers)

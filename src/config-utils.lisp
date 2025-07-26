@@ -37,3 +37,10 @@
   (loop for c in *config-filepaths*
         do (when (uiop:file-exists-p c)
              (return c))))
+
+(defun resolve-smtp-protocol (protocol)
+  "Converts the SMTP protocol from a configuration file into a valid keyword for cl-smtp"
+  (let ((protocol (string-upcase protocol)))
+    (if (position protocol '("TLS" "STARTTLS") :test #'string=)
+      (intern protocol :keyword)
+      (error "Invalid SMTP protocol provided"))))
