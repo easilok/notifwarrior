@@ -20,7 +20,7 @@
     (get-decoded-time)
     (let ((day-names #("Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday"))
           (month-names #("January" "February" "March" "April" "May" "June"
-                        "July" "August" "September" "October" "November" "December")))
+                         "July" "August" "September" "October" "November" "December")))
       (format nil "~a, ~a ~d, ~d"
               (aref day-names day-of-week)
               (aref month-names (- month 1))
@@ -48,31 +48,40 @@
                     "")))))
 
 (defun get-notification-title (tasks config)
-  (let ((task-count (length tasks)))
-    (format nil "Daily Tasks - ~a (~d ~a)"
+  (let ((task-count (length tasks))
+        (title (or (get-config-value '(:report :title) config)
+                   "Daily Tasks")))
+    (format nil "~a - ~a (~d ~a)"
+                title
                 (format-current-date)
-            task-count
-            (if (= task-count 1) "task" "tasks"))))
+                task-count
+                (if (= task-count 1) "task" "tasks"))))
 
 (defun get-notification-body (tasks config)
   "Format tasks as plain text with emojis"
-    (if (null tasks)
-      "🎉 No tasks for today! Good job, it time to relax."
-      (let ((task-count (length tasks))
-            (task-lines (mapcar (lambda (task) 
-                                  (format-task task config))
-                                tasks)))
-        (format nil "📅 Tasks for ~a~%~a~%~%📊 Total: ~d ~a~%~%~{~a~%~}"
-                (format-current-date)
-                (make-string 30 :initial-element #\=)
-                task-count
-                (if (= task-count 1) "task" "tasks")
-                task-lines))))
+  (if (null tasks)
+    (format nil "~a~%~%~a~%"
+            (make-string 30 :initial-element #\=)
+            (or (get-config-value '(:report :empty) config)
+                "You have no tasks!"))
+    (let ((header (or (get-config-value '(:report :header) config) ""))
+          (task-count (length tasks))
+          (task-lines (mapcar (lambda (task) 
+                                (format-task task config))
+                              tasks)))
+      (format nil "~a~%~%~a~%~%📅 Total: ~d ~a~%~%~{~a~%~}"
+              (make-string 30 :initial-element #\=)
+              header
+              task-count
+              (if (= task-count 1) "task" "tasks")
+              task-lines))))
 
-(defun send-notifications (tasks config)
+(defun send-notifications (tasks report config)
   "Send notifications via enabled channels"
-  (let ((email-config (get-config-value '(:email) config))
-        (ntfy-config (get-config-value '(:ntfy) config)))
+  (let ((email-config (append (get-config-value '(:email) config)
+                              `((:report . ,report))))
+        (ntfy-config (append (get-config-value '(:ntfy) config)
+                             `((:report . ,report)))))
     (if (get-config-value '(:enabled) email-config)
       (send-email (get-notification-title tasks email-config)
                   (get-notification-body tasks email-config)
